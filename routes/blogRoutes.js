@@ -1,5 +1,4 @@
 import express from 'express';
-import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -13,25 +12,27 @@ if (!fs.existsSync(blogUploadDir)) {
   fs.mkdirSync(blogUploadDir, { recursive: true });
 }
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, blogUploadDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname) || '.jpg';
-    cb(null, `blog-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`);
-  },
-});
-
-const upload = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 } });
-
 const router = express.Router();
 
-// POST /api/blogs/upload
-router.post('/upload', upload.single('image'), (req, res) => {
-  if (!req.file) {
-    return res.status(400).json({ success: false, message: 'No image file uploaded' });
+// POST /api/blogs/upload (accepts JSON { filename, data } base64 data URL)
+router.post('/upload', (req, res) => {
+  try {
+    const { filename, data } = req.body || {};
+    if (!data || typeof data !== 'string') {
+      return res.status(400).json({ success: false, message: 'No image data provided' });
+    }
+    const matches = data.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+    if (!matches) {
+      return res.status(400).json({ success: false, message: 'Invalid base64 image format' });
+    }
+    const ext = matches[1] === 'jpeg' ? 'jpg' : matches[1].replace(/[^a-zA-Z0-9]/g, '');
+    const buffer = Buffer.from(matches[2], 'base64');
+    const safeName = `blog-${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext || 'jpg'}`;
+    fs.writeFileSync(path.join(blogUploadDir, safeName), buffer);
+    res.json({ success: true, url: `/uploads/blogs/${safeName}` });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message || 'Upload failed' });
   }
-  const url = `/uploads/blogs/${req.file.filename}`;
-  res.json({ success: true, url });
 });
 
 const slugify = (text) =>
