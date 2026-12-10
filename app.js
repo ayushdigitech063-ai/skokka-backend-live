@@ -13,6 +13,7 @@ import escortRoutes from './routes/escortRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 import inquiryRoutes from './routes/inquiryRoutes.js';
 import locationRoutes from './routes/locationRoutes.js';
+import blogRoutes from './routes/blogRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -92,6 +93,7 @@ app.use('/api/escorts', escortRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/inquiries', inquiryRoutes);
 app.use('/api/locations', locationRoutes);
+app.use('/api/blogs', blogRoutes);
 
 // 404 Route Handler
 app.use((req, res) => {
