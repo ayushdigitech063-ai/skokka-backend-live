@@ -111,6 +111,7 @@ router.post('/', async (req, res) => {
       tags,
       author: body.author || 'Admin',
       readTime: body.readTime || '3 min read',
+      publishedAt: body.publishedAt ? new Date(body.publishedAt) : new Date(),
       status: body.status === 'draft' ? 'draft' : 'published',
       featured: Boolean(body.featured),
       seoTitle: body.seoTitle || '',

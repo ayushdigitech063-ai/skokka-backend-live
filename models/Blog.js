@@ -11,9 +11,16 @@ const blogSchema = new mongoose.Schema(
     tags: [{ type: String, trim: true }],
     author: { type: String, default: 'Admin', trim: true },
     readTime: { type: String, default: '3 min read', trim: true },
+    publishedAt: { type: Date, default: Date.now },
     status: { type: String, enum: ['published', 'draft'], default: 'published' },
     featured: { type: Boolean, default: false },
     views: { type: Number, default: 0 },
+    faqs: [
+      {
+        question: { type: String, trim: true, default: '' },
+        answer: { type: String, trim: true, default: '' },
+      },
+    ],
 
     // SEO Fields
     seoTitle: { type: String, default: '', trim: true },
